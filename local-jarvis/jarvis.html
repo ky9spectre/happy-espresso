@@ -1,0 +1,894 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>JARVIS - Local Voice & Text Assistant</title>
+    <!-- Google Fonts -->
+    <link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@400;700;900&family=Share+Tech+Mono&family=Inter:wght@300;400;600&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --primary: #00f0ff;
+            --primary-glow: rgba(0, 240, 255, 0.4);
+            --bg-dark: #060913;
+            --panel-bg: rgba(10, 18, 36, 0.6);
+            --border-glow: rgba(0, 240, 255, 0.2);
+            --text-color: #e2e8f0;
+            --accent: #ff007f;
+        }
+
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+        }
+
+        body {
+            background-color: var(--bg-dark);
+            color: var(--text-color);
+            font-family: 'Inter', sans-serif;
+            height: 100vh;
+            overflow: hidden;
+            display: flex;
+            flex-direction: column;
+            background-image: 
+                radial-gradient(circle at 50% 50%, rgba(15, 32, 67, 0.6) 0%, transparent 80%),
+                radial-gradient(circle at 10% 20%, rgba(0, 240, 255, 0.05) 0%, transparent 40%),
+                radial-gradient(circle at 90% 80%, rgba(255, 0, 127, 0.05) 0%, transparent 40%);
+            background-size: cover;
+        }
+
+        /* Sci-Fi Grid overlay */
+        body::before {
+            content: "";
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background-image: 
+                linear-gradient(rgba(18, 30, 49, 0.1) 1px, transparent 1px),
+                linear-gradient(90deg, rgba(18, 30, 49, 0.1) 1px, transparent 1px);
+            background-size: 30px 30px;
+            pointer-events: none;
+            z-index: 0;
+        }
+
+        header {
+            padding: 20px 40px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            border-bottom: 1px solid var(--border-glow);
+            z-index: 10;
+            background: rgba(6, 9, 19, 0.85);
+            backdrop-filter: blur(10px);
+        }
+
+        h1 {
+            font-family: 'Orbitron', sans-serif;
+            font-size: 1.8rem;
+            font-weight: 900;
+            letter-spacing: 3px;
+            color: var(--primary);
+            text-shadow: 0 0 10px var(--primary-glow);
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .status-badge {
+            font-family: 'Share Tech Mono', monospace;
+            font-size: 0.9rem;
+            padding: 5px 12px;
+            border-radius: 20px;
+            border: 1px solid var(--primary);
+            background: rgba(0, 240, 255, 0.1);
+            color: var(--primary);
+            box-shadow: 0 0 8px rgba(0, 240, 255, 0.2);
+            display: flex;
+            align-items: center;
+            gap: 6px;
+        }
+
+        .status-dot {
+            width: 8px;
+            height: 8px;
+            background-color: var(--primary);
+            border-radius: 50%;
+            animation: pulse 1.5s infinite;
+        }
+
+        main {
+            flex: 1;
+            display: grid;
+            grid-template-columns: 1fr 380px;
+            gap: 20px;
+            padding: 25px 40px;
+            height: calc(100vh - 80px);
+            z-index: 10;
+        }
+
+        /* Central HUD area */
+        .hud-center {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            position: relative;
+            background: var(--panel-bg);
+            border: 1px solid var(--border-glow);
+            border-radius: 16px;
+            backdrop-filter: blur(12px);
+            box-shadow: inset 0 0 20px rgba(0, 240, 255, 0.05);
+            padding: 20px;
+        }
+
+        /* Futuristic Arc Reactor Visualizer */
+        .visualizer-container {
+            position: relative;
+            width: 220px;
+            height: 220px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            cursor: pointer;
+            margin-bottom: 20px;
+        }
+
+        .reactor-ring-outer {
+            position: absolute;
+            width: 100%;
+            height: 100%;
+            border: 2px dashed var(--primary);
+            border-radius: 50%;
+            animation: rotateCW 20s linear infinite;
+            opacity: 0.6;
+            box-shadow: 0 0 20px var(--primary-glow);
+        }
+
+        .reactor-ring-middle {
+            position: absolute;
+            width: 80%;
+            height: 80%;
+            border: 2px dotted var(--accent);
+            border-radius: 50%;
+            animation: rotateCCW 15s linear infinite;
+            opacity: 0.5;
+        }
+
+        .reactor-core {
+            position: absolute;
+            width: 60%;
+            height: 60%;
+            background: radial-gradient(circle, rgba(0, 240, 255, 0.4) 0%, rgba(10, 18, 36, 0.9) 70%);
+            border: 4px solid var(--primary);
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            transition: all 0.3s ease;
+            box-shadow: 0 0 30px var(--primary-glow);
+        }
+
+        .reactor-core::after {
+            content: "🎤";
+            font-size: 2.2rem;
+            filter: drop-shadow(0 0 5px var(--primary));
+        }
+
+        /* Pulse visualizer states */
+        .visualizer-container.listening .reactor-core {
+            transform: scale(1.08);
+            background: radial-gradient(circle, rgba(255, 0, 127, 0.4) 0%, rgba(10, 18, 36, 0.9) 70%);
+            border-color: var(--accent);
+            box-shadow: 0 0 40px rgba(255, 0, 127, 0.6);
+        }
+        
+        .visualizer-container.listening .reactor-ring-outer {
+            animation-duration: 5s;
+            border-color: var(--accent);
+            box-shadow: 0 0 25px rgba(255, 0, 127, 0.4);
+        }
+
+        .visualizer-container.speaking .reactor-core {
+            animation: coreBreath 1.5s ease-in-out infinite alternate;
+            border-color: var(--primary);
+            box-shadow: 0 0 50px var(--primary-glow);
+        }
+
+        .hud-label {
+            font-family: 'Orbitron', sans-serif;
+            letter-spacing: 4px;
+            font-size: 1.1rem;
+            color: var(--primary);
+            text-shadow: 0 0 8px var(--primary-glow);
+            margin-top: 10px;
+            text-align: center;
+        }
+
+        .hud-subtitle {
+            font-family: 'Share Tech Mono', monospace;
+            color: rgba(0, 240, 255, 0.6);
+            margin-top: 5px;
+            font-size: 0.85rem;
+            text-align: center;
+        }
+
+        /* Transcript Panel */
+        .transcript-box {
+            width: 100%;
+            max-width: 650px;
+            height: 100px;
+            margin-top: 20px;
+            background: rgba(0, 0, 0, 0.3);
+            border: 1px solid rgba(0, 240, 255, 0.1);
+            border-radius: 8px;
+            padding: 12px;
+            overflow-y: auto;
+            font-size: 0.95rem;
+            line-height: 1.5;
+            text-align: center;
+        }
+
+        .transcript-user {
+            color: var(--accent);
+            font-weight: 600;
+            margin-bottom: 4px;
+        }
+
+        .transcript-jarvis {
+            color: var(--text-color);
+        }
+
+        /* Glowing Terminal Input Command Bar */
+        .command-bar {
+            width: 100%;
+            max-width: 650px;
+            margin-top: 20px;
+            display: flex;
+            background: rgba(0, 0, 0, 0.4);
+            border: 1px solid rgba(0, 240, 255, 0.2);
+            border-radius: 8px;
+            padding: 5px 12px;
+            align-items: center;
+            box-shadow: 0 0 10px rgba(0, 240, 255, 0.05);
+            transition: all 0.3s ease;
+        }
+        
+        .command-bar:focus-within {
+            border-color: var(--primary);
+            box-shadow: 0 0 15px var(--primary-glow);
+        }
+        
+        .command-prompt {
+            font-family: 'Share Tech Mono', monospace;
+            color: var(--primary);
+            margin-right: 10px;
+            font-weight: 700;
+            letter-spacing: 1px;
+        }
+        
+        .command-input {
+            flex: 1;
+            background: transparent;
+            border: none;
+            color: var(--text-color);
+            font-family: 'Share Tech Mono', monospace;
+            font-size: 1rem;
+            padding: 8px 0;
+            outline: none;
+        }
+        
+        .command-input::placeholder {
+            color: rgba(226, 232, 240, 0.3);
+        }
+        
+        .command-btn {
+            background: transparent;
+            border: none;
+            color: var(--primary);
+            font-size: 1.2rem;
+            cursor: pointer;
+            padding: 0 5px;
+            transition: transform 0.2s;
+        }
+        
+        .command-btn:hover {
+            transform: scale(1.15);
+            color: var(--accent);
+            text-shadow: 0 0 8px var(--accent);
+        }
+
+        /* Sidebar Sidebar Panel */
+        .sidebar {
+            display: flex;
+            flex-direction: column;
+            gap: 20px;
+        }
+
+        .panel {
+            background: var(--panel-bg);
+            border: 1px solid var(--border-glow);
+            border-radius: 16px;
+            backdrop-filter: blur(12px);
+            padding: 20px;
+            display: flex;
+            flex-direction: column;
+            box-shadow: 0 8px 32px rgba(0, 0, 0, 0.3);
+        }
+
+        .panel-title {
+            font-family: 'Orbitron', sans-serif;
+            font-size: 1rem;
+            letter-spacing: 2px;
+            color: var(--primary);
+            border-bottom: 1px solid rgba(0, 240, 255, 0.2);
+            padding-bottom: 10px;
+            margin-bottom: 15px;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .chat-history {
+            flex: 1;
+            overflow-y: auto;
+            display: flex;
+            flex-direction: column;
+            gap: 12px;
+            max-height: 320px;
+            padding-right: 5px;
+        }
+
+        /* Custom scrollbar */
+        ::-webkit-scrollbar {
+            width: 6px;
+        }
+        ::-webkit-scrollbar-track {
+            background: rgba(0, 0, 0, 0.1);
+        }
+        ::-webkit-scrollbar-thumb {
+            background: rgba(0, 240, 255, 0.2);
+            border-radius: 3px;
+        }
+        ::-webkit-scrollbar-thumb:hover {
+            background: rgba(0, 240, 255, 0.4);
+        }
+
+        .msg-bubble {
+            padding: 10px 14px;
+            border-radius: 12px;
+            max-width: 85%;
+            font-size: 0.9rem;
+            line-height: 1.4;
+        }
+
+        .msg-user {
+            background: rgba(255, 0, 127, 0.15);
+            border: 1px solid rgba(255, 0, 127, 0.3);
+            align-self: flex-end;
+            border-bottom-right-radius: 2px;
+        }
+
+        .msg-jarvis {
+            background: rgba(0, 240, 255, 0.08);
+            border: 1px solid rgba(0, 240, 255, 0.2);
+            align-self: flex-start;
+            border-bottom-left-radius: 2px;
+        }
+
+        .msg-system {
+            background: rgba(255, 170, 0, 0.1);
+            border: 1px solid rgba(255, 170, 0, 0.2);
+            color: #ffaa00;
+            align-self: center;
+            max-width: 100%;
+            text-align: center;
+            font-family: 'Share Tech Mono', monospace;
+            font-size: 0.85rem;
+        }
+
+        .settings-grid {
+            display: flex;
+            flex-direction: column;
+            gap: 12px;
+        }
+
+        .settings-item {
+            display: flex;
+            flex-direction: column;
+            gap: 5px;
+        }
+
+        label {
+            font-family: 'Share Tech Mono', monospace;
+            font-size: 0.85rem;
+            color: rgba(226, 232, 240, 0.6);
+        }
+
+        input, select {
+            background: rgba(0, 0, 0, 0.4);
+            border: 1px solid rgba(0, 240, 255, 0.2);
+            color: var(--text-color);
+            padding: 8px 12px;
+            border-radius: 6px;
+            font-family: 'Inter', sans-serif;
+            font-size: 0.9rem;
+            transition: all 0.3s;
+        }
+
+        input:focus, select:focus {
+            outline: none;
+            border-color: var(--primary);
+            box-shadow: 0 0 8px var(--primary-glow);
+        }
+
+        .btn {
+            background: linear-gradient(135deg, var(--primary) 0%, #0080ff 100%);
+            color: #060913;
+            border: none;
+            padding: 10px;
+            border-radius: 6px;
+            font-family: 'Orbitron', sans-serif;
+            font-weight: 700;
+            font-size: 0.9rem;
+            cursor: pointer;
+            transition: all 0.3s;
+            margin-top: 10px;
+            letter-spacing: 1px;
+        }
+
+        .btn:hover {
+            box-shadow: 0 0 15px var(--primary);
+            transform: translateY(-1px);
+        }
+
+        /* Animations */
+        @keyframes rotateCW {
+            from { transform: rotate(0deg); }
+            to { transform: rotate(360deg); }
+        }
+
+        @keyframes rotateCCW {
+            from { transform: rotate(360deg); }
+            to { transform: rotate(0deg); }
+        }
+
+        @keyframes pulse {
+            0% { transform: scale(1); opacity: 0.8; }
+            50% { transform: scale(1.2); opacity: 1; }
+            100% { transform: scale(1); opacity: 0.8; }
+        }
+
+        @keyframes coreBreath {
+            from { transform: scale(1); box-shadow: 0 0 30px var(--primary-glow); }
+            to { transform: scale(1.06); box-shadow: 0 0 45px var(--primary-glow); }
+        }
+    </style>
+</head>
+<body>
+
+    <header>
+        <h1><span>🤖</span> JARVIS HUD</h1>
+        <div class="status-badge">
+            <div class="status-dot" id="status-dot"></div>
+            <span id="status-text">CONNECTING...</span>
+        </div>
+    </header>
+
+    <main>
+        <!-- Center HUD visualization -->
+        <section class="hud-center">
+            <div class="visualizer-container" id="visualizer">
+                <div class="reactor-ring-outer"></div>
+                <div class="reactor-ring-middle"></div>
+                <div class="reactor-core"></div>
+            </div>
+            
+            <h2 class="hud-label" id="jarvis-state">SYSTEM READY</h2>
+            <div class="hud-subtitle" id="helper-text">Click the core to speak, or type a command below</div>
+
+            <div class="transcript-box" id="transcript-box">
+                <div class="transcript-user" id="user-speech"></div>
+                <div class="transcript-jarvis" id="jarvis-speech">Welcome back, sir. I am fully operational and ready.</div>
+            </div>
+
+            <!-- Terminal Text Input Bar -->
+            <div class="command-bar">
+                <span class="command-prompt">JARVIS &gt;</span>
+                <input type="text" class="command-input" id="command-input" placeholder="Type system command or message and press Enter...">
+                <button class="command-btn" id="btn-send-command">⚡</button>
+            </div>
+        </section>
+
+        <!-- Right Panels -->
+        <section class="sidebar">
+            <!-- Chat Log Panel -->
+            <div class="panel" style="flex: 1;">
+                <div class="panel-title"><span>📊</span> SYSTEM LOGS</div>
+                <div class="chat-history" id="chat-history">
+                    <div class="msg-bubble msg-jarvis">Welcome, sir. Local brain successfully loaded. How can I assist you today?</div>
+                    <div class="msg-bubble msg-system">💡 MIC BLOCKED? Click the Lock/Sliders icon in your browser URL address bar next to 'localhost:8000' and toggle Microphone to ALLOW, then refresh the page.</div>
+                </div>
+            </div>
+
+            <!-- Configuration Settings -->
+            <div class="panel">
+                <div class="panel-title"><span>⚙️</span> CONFIGURE AGENT</div>
+                <div class="settings-grid">
+                    <div class="settings-item">
+                        <label for="ollama-url">Ollama Host URL</label>
+                        <input type="text" id="ollama-url" value="http://localhost:11434">
+                    </div>
+                    <div class="settings-item">
+                        <label for="ollama-model">LLM Model</label>
+                        <input type="text" id="ollama-model" value="qwen2.5:1.5b">
+                    </div>
+                    <div class="settings-item">
+                        <label for="tts-voice">Voice Output</label>
+                        <select id="tts-voice">
+                            <!-- Voices populated dynamically -->
+                        </select>
+                    </div>
+                    <button class="btn" id="btn-test-connection">TEST BRAIN CONNECTION</button>
+                </div>
+            </div>
+        </section>
+    </main>
+
+    <script>
+        // Web Audio API Sound Generator (No local sound files needed!)
+        const audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+        
+        function playSystemSound(type) {
+            const osc = audioCtx.createOscillator();
+            const gain = audioCtx.createGain();
+            osc.connect(gain);
+            gain.connect(audioCtx.destination);
+
+            const now = audioCtx.currentTime;
+
+            if (type === 'activate') {
+                osc.type = 'sine';
+                osc.frequency.setValueAtTime(400, now);
+                osc.frequency.exponentialRampToValueAtTime(1200, now + 0.15);
+                gain.gain.setValueAtTime(0.08, now);
+                gain.gain.exponentialRampToValueAtTime(0.01, now + 0.15);
+                osc.start(now);
+                osc.stop(now + 0.15);
+            } else if (type === 'listening') {
+                osc.type = 'triangle';
+                osc.frequency.setValueAtTime(880, now);
+                gain.gain.setValueAtTime(0.04, now);
+                gain.gain.exponentialRampToValueAtTime(0.01, now + 0.08);
+                osc.start(now);
+                osc.stop(now + 0.08);
+            } else if (type === 'done') {
+                osc.type = 'sine';
+                osc.frequency.setValueAtTime(900, now);
+                osc.frequency.setValueAtTime(1100, now + 0.08);
+                gain.gain.setValueAtTime(0.05, now);
+                gain.gain.exponentialRampToValueAtTime(0.01, now + 0.2);
+                osc.start(now);
+                osc.stop(now + 0.2);
+            }
+        }
+
+        // Element Selectors
+        const visualizer = document.getElementById('visualizer');
+        const jarvisStateLabel = document.getElementById('jarvis-state');
+        const helperText = document.getElementById('helper-text');
+        const userSpeechDiv = document.getElementById('user-speech');
+        const jarvisSpeechDiv = document.getElementById('jarvis-speech');
+        const chatHistory = document.getElementById('chat-history');
+        const voiceSelect = document.getElementById('tts-voice');
+        const btnTest = document.getElementById('btn-test-connection');
+        const statusDot = document.getElementById('status-dot');
+        const statusText = document.getElementById('status-text');
+        const commandInput = document.getElementById('command-input');
+        const btnSendCommand = document.getElementById('btn-send-command');
+
+        // Settings Variables
+        let ollamaUrl = document.getElementById('ollama-url').value;
+        let ollamaModel = document.getElementById('ollama-model').value;
+        
+        // Dynamic Voice Loader
+        let voices = [];
+        function populateVoices() {
+            voices = window.speechSynthesis.getVoices();
+            voiceSelect.innerHTML = '';
+            
+            // Filter English voices
+            const englishVoices = voices.filter(v => v.lang.startsWith('en'));
+            
+            // Sort to prefer natural/premium voices
+            englishVoices.sort((a, b) => {
+                if (a.name.includes("Google") || a.name.includes("Natural") || a.name.includes("Zira") || a.name.includes("David")) return -1;
+                if (b.name.includes("Google") || b.name.includes("Natural") || b.name.includes("Zira") || b.name.includes("David")) return 1;
+                return 0;
+            });
+
+            englishVoices.forEach((voice) => {
+                const option = document.createElement('option');
+                option.textContent = `${voice.name} (${voice.lang})`;
+                option.value = voice.name;
+                voiceSelect.appendChild(option);
+            });
+        }
+        
+        populateVoices();
+        if (speechSynthesis.onvoiceschanged !== undefined) {
+            speechSynthesis.onvoiceschanged = populateVoices;
+        }
+
+        // ----------------------------------------------------
+        // Speech Recognition Setup (Hearing)
+        // ----------------------------------------------------
+        const SpeechRecognition = window.SpeechRecognition || window.webkitSpeechRecognition;
+        let recognition = null;
+        let isListening = false;
+
+        if (SpeechRecognition) {
+            recognition = new SpeechRecognition();
+            recognition.continuous = false;
+            recognition.interimResults = false;
+            recognition.lang = 'en-US';
+
+            recognition.onstart = () => {
+                isListening = true;
+                visualizer.className = 'visualizer-container listening';
+                jarvisStateLabel.textContent = 'LISTENING...';
+                helperText.textContent = 'Speak your command now';
+                playSystemSound('listening');
+            };
+
+            recognition.onend = () => {
+                isListening = false;
+                if (visualizer.className === 'visualizer-container listening') {
+                    visualizer.className = 'visualizer-container';
+                    jarvisStateLabel.textContent = 'PROCESSING...';
+                }
+            };
+
+            recognition.onerror = (event) => {
+                console.error("Speech Recognition Error:", event.error);
+                visualizer.className = 'visualizer-container';
+                jarvisStateLabel.textContent = 'MIC ERROR';
+                
+                let explanation = event.error;
+                if (event.error === 'not-allowed') {
+                    explanation = "Permission denied. Click the lock/sliders icon in the URL bar to allow microphone access.";
+                } else if (event.error === 'network') {
+                    explanation = "Speech engine network error. Try typing your command instead.";
+                }
+                
+                helperText.textContent = `Error: ${explanation}`;
+                addChatBubble(`Speech Error: ${explanation}`, 'system');
+            };
+
+            recognition.onresult = async (event) => {
+                const result = event.results[0][0].transcript;
+                userSpeechDiv.textContent = `"${result}"`;
+                addChatBubble(result, 'user');
+                
+                await processCommand(result);
+            };
+        } else {
+            helperText.textContent = "Speech recognition is not supported in this browser. Please use Chrome or Edge.";
+        }
+
+        // Toggle Microphone Listening
+        visualizer.addEventListener('click', () => {
+            if (speechSynthesis.speaking) {
+                speechSynthesis.cancel();
+            }
+            if (recognition) {
+                if (isListening) {
+                    recognition.stop();
+                } else {
+                    recognition.start();
+                }
+            }
+        });
+
+        // ----------------------------------------------------
+        // Text-to-Speech Output (Speaking)
+        // ----------------------------------------------------
+        function speak(text) {
+            if (!text) return;
+            speechSynthesis.cancel();
+
+            const utterance = new SpeechSynthesisUtterance(text);
+            const selectedVoiceName = voiceSelect.value;
+            const selectedVoice = voices.find(v => v.name === selectedVoiceName);
+            if (selectedVoice) {
+                utterance.voice = selectedVoice;
+            }
+
+            utterance.rate = 1.05;
+            utterance.pitch = 1.0;
+
+            utterance.onstart = () => {
+                visualizer.className = 'visualizer-container speaking';
+                jarvisStateLabel.textContent = 'SPEAKING';
+                helperText.textContent = 'Jarvis is responding...';
+            };
+
+            utterance.onend = () => {
+                visualizer.className = 'visualizer-container';
+                jarvisStateLabel.textContent = 'SYSTEM IDLE';
+                helperText.textContent = 'Click core to speak, or type a command below';
+            };
+
+            speechSynthesis.speak(utterance);
+        }
+
+        // Helper: Append conversation bubbles
+        function addChatBubble(text, sender) {
+            const bubble = document.createElement('div');
+            bubble.className = `msg-bubble msg-${sender}`;
+            bubble.textContent = text;
+            chatHistory.appendChild(bubble);
+            chatHistory.scrollTop = chatHistory.scrollHeight;
+        }
+
+        // ----------------------------------------------------
+        // Text Command Input Submission
+        // ----------------------------------------------------
+        async function handleTextSubmit() {
+            const text = commandInput.value.trim();
+            if (!text) return;
+            
+            commandInput.value = '';
+            userSpeechDiv.textContent = `"${text}"`;
+            addChatBubble(text, 'user');
+            
+            // Stop talking if clicked while typing
+            speechSynthesis.cancel();
+            
+            await processCommand(text);
+        }
+
+        commandInput.addEventListener('keypress', (e) => {
+            if (e.key === 'Enter') {
+                handleTextSubmit();
+            }
+        });
+
+        btnSendCommand.addEventListener('click', handleTextSubmit);
+
+        // ----------------------------------------------------
+        // Web Command Shortcuts
+        // ----------------------------------------------------
+        function handleLocalShortcuts(command) {
+            const cleanCmd = command.toLowerCase().trim();
+
+            if (cleanCmd.includes("open google") || cleanCmd.includes("search google")) {
+                speak("Opening Google search.");
+                window.open("https://www.google.com", "_blank");
+                return true;
+            }
+            if (cleanCmd.includes("open youtube") || cleanCmd.includes("play music on youtube")) {
+                speak("Opening YouTube, sir.");
+                window.open("https://www.youtube.com", "_blank");
+                return true;
+            }
+            if (cleanCmd.includes("what is the time") || cleanCmd.includes("current time") || cleanCmd.includes("what time is it")) {
+                const now = new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' });
+                const reply = `The time is currently ${now}, sir.`;
+                jarvisSpeechDiv.textContent = reply;
+                addChatBubble(reply, 'jarvis');
+                speak(reply);
+                return true;
+            }
+            if (cleanCmd.includes("weather")) {
+                speak("Searching the weather forecast for you, sir.");
+                window.open("https://www.google.com/search?q=weather", "_blank");
+                return true;
+            }
+            return false;
+        }
+
+        // ----------------------------------------------------
+        // Core Processing & Ollama Request
+        // ----------------------------------------------------
+        async function processCommand(text) {
+            if (handleLocalShortcuts(text)) {
+                return;
+            }
+
+            ollamaUrl = document.getElementById('ollama-url').value;
+            ollamaModel = document.getElementById('ollama-model').value;
+            
+            jarvisStateLabel.textContent = 'CONSULTING BRAIN...';
+            helperText.textContent = 'Waiting for local LLM response...';
+            
+            try {
+                const response = await fetch(`${ollamaUrl}/api/chat`, {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json',
+                    },
+                    body: JSON.stringify({
+                        model: ollamaModel,
+                        messages: [
+                            {
+                                role: 'system',
+                                content: 'You are Jarvis, a highly intelligent, polite, and helpful sci-fi AI assistant. You run locally in the user\'s browser. Keep your answers brief, conversational, and address the user as "sir" or "ma\'am".'
+                            },
+                            {
+                                role: 'user',
+                                content: text
+                            }
+                        ],
+                        stream: false
+                    })
+                });
+
+                if (!response.ok) {
+                    throw new Error(`Server returned status: ${response.status}`);
+                }
+
+                const data = await response.json();
+                const aiReply = data.message.content;
+                
+                playSystemSound('done');
+
+                jarvisSpeechDiv.textContent = aiReply;
+                addChatBubble(aiReply, 'jarvis');
+                
+                speak(aiReply);
+
+            } catch (err) {
+                console.error("Error communicating with Ollama:", err);
+                const errorMsg = "I encountered an error communicating with my local brain. Please ensure Ollama is running.";
+                jarvisSpeechDiv.textContent = errorMsg;
+                addChatBubble(errorMsg, 'jarvis');
+                speak(errorMsg);
+                
+                visualizer.className = 'visualizer-container';
+                jarvisStateLabel.textContent = 'CONNECTION ERROR';
+                helperText.textContent = 'Ollama server could not be reached.';
+            }
+        }
+
+        // Test Local Ollama Connection
+        async function checkConnection() {
+            ollamaUrl = document.getElementById('ollama-url').value;
+            btnTest.textContent = "TESTING...";
+            
+            try {
+                const res = await fetch(`${ollamaUrl}/api/tags`);
+                if (res.ok) {
+                    statusDot.style.backgroundColor = '#00f0ff';
+                    statusText.textContent = "LOCAL SERVER ACTIVE";
+                    btnTest.textContent = "CONNECTION SUCCESSFUL";
+                    btnTest.style.background = "linear-gradient(135deg, #00ff66 0%, #00b33c 100%)";
+                    playSystemSound('activate');
+                    setTimeout(() => {
+                        btnTest.textContent = "TEST BRAIN CONNECTION";
+                        btnTest.style.background = "";
+                    }, 2500);
+                } else {
+                    throw new Error("HTTP error");
+                }
+            } catch (err) {
+                statusDot.style.backgroundColor = '#ff007f';
+                statusText.textContent = "SERVER OFFLINE";
+                btnTest.textContent = "CONNECTION FAILED";
+                btnTest.style.background = "linear-gradient(135deg, #ff0055 0%, #b3003c 100%)";
+                setTimeout(() => {
+                    btnTest.textContent = "TEST BRAIN CONNECTION";
+                    btnTest.style.background = "";
+                }, 2500);
+            }
+        }
+
+        btnTest.addEventListener('click', checkConnection);
+
+        // Run Initial Ping on startup
+        checkConnection();
+    </script>
+</body>
+</html>

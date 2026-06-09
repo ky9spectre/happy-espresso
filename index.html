@@ -1,0 +1,330 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+<title>Happy Espresso — Specialty Coffee · Freak Street, Kathmandu</title>
+<meta name="description" content="Happy Espresso is Kathmandu's hidden gem specialty coffee shop on Freak Street. Locally sourced coffee, barista training school, warm Himalayan vibes. Rated 4.7★. Open until 9:30 PM."/>
+
+<!-- Canonical URL (update after deploying) -->
+<link rel="canonical" href="https://happy-espresso.vercel.app/"/>
+
+<!-- Open Graph / Facebook -->
+<meta property="og:type" content="website"/>
+<meta property="og:title" content="Happy Espresso — Specialty Coffee · Freak Street, Kathmandu"/>
+<meta property="og:description" content="Kathmandu's hidden gem specialty coffee shop on Freak Street. Locally sourced coffee, barista training, warm Himalayan vibes. Rated 4.7★."/>
+<meta property="og:image" content="images/hero.jpg"/>
+<meta property="og:url" content="https://happy-espresso.vercel.app/"/>
+
+<!-- Twitter Card -->
+<meta name="twitter:card" content="summary_large_image"/>
+<meta name="twitter:title" content="Happy Espresso — Specialty Coffee"/>
+<meta name="twitter:description" content="Kathmandu's hidden gem specialty coffee shop on Freak Street."/>
+<meta name="twitter:image" content="images/hero.jpg"/>
+
+<!-- Theme Color -->
+<meta name="theme-color" content="#0b0604"/>
+
+<!-- Structured Data -->
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@type": "CoffeeShop",
+  "name": "Happy Espresso",
+  "image": "images/hero.jpg",
+  "address": {
+    "@type": "PostalAddress",
+    "streetAddress": "Freak Street",
+    "addressLocality": "Kathmandu",
+    "addressCountry": "NP"
+  },
+  "aggregateRating": {
+    "@type": "AggregateRating",
+    "ratingValue": "4.7",
+    "bestRating": "5",
+    "reviewCount": "300"
+  },
+  "openingHours": "Mo-Su 07:00-21:30",
+  "servesCuisine": "Coffee",
+  "priceRange": "$$",
+  "telephone": "+977-1-XXXXXXX"
+}
+</script>
+
+<!-- Fonts -->
+<link rel="preconnect" href="https://fonts.googleapis.com"/>
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin/>
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,300;0,400;0,500;0,600;0,700;1,300;1,400;1,500;1,600&family=DM+Sans:ital,opsz,wght@0,9..40,200;0,9..40,300;0,9..40,400;0,9..40,500;1,9..40,300&display=swap" rel="stylesheet"/>
+
+<!-- Stylesheet -->
+<link rel="stylesheet" href="css/style.css"/>
+</head>
+<body>
+
+<div id="cur"></div>
+<div id="cur-r"></div>
+<canvas id="ag-canvas"></canvas>
+
+<!-- ══ NAV ══════════════════════════════════════════════════════════════════ -->
+<nav id="nav" role="navigation" aria-label="Main navigation">
+  <a href="#hero" class="n-logo">Happy <em>Espresso</em></a>
+  <ul class="n-links" id="nl">
+    <li><a href="#about"   onclick="cnm()">Our Story</a></li>
+    <li><a href="#menu"    onclick="cnm()">Menu</a></li>
+    <li><a href="#reviews" onclick="cnm()">Reviews</a></li>
+    <li><a href="#visit"   onclick="cnm()">Visit Us</a></li>
+  </ul>
+  <button class="n-tog" id="nt" onclick="tnm()" aria-label="Toggle menu">
+    <span></span><span></span><span></span>
+  </button>
+</nav>
+
+<!-- ══ HERO ═════════════════════════════════════════════════════════════════ -->
+<section id="hero">
+  <div class="h-bg" id="hbg"></div>
+  <div class="h-vig"></div>
+  <div class="h-noise"></div>
+  <div class="h-cnt">
+    <p class="h-eye">☕&nbsp;&nbsp;Freak Street &middot; Kathmandu, Nepal</p>
+    <h1 class="h-ttl">
+      <span class="thin">Happy</span><br>
+      <span class="ital">Espresso</span>
+    </h1>
+    <p class="h-tag">Specialty Coffee. Freak Street Soul.</p>
+    <a href="#menu" class="h-cta">
+      <span>Explore Menu</span>
+      <svg width="15" height="15" viewBox="0 0 15 15" fill="none" aria-hidden="true">
+        <path d="M2.5 7.5h10M9 3.5l4 4-4 4" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>
+      </svg>
+    </a>
+  </div>
+  <div class="h-scr">
+    <span class="h-scr-t">Scroll</span>
+    <div class="h-scr-ln"></div>
+  </div>
+</section>
+
+<!-- ══ ABOUT ════════════════════════════════════════════════════════════════ -->
+<section id="about">
+  <div class="inn">
+    <div class="ab-g">
+      <div class="ab-iw rv">
+        <div class="ab-fr"></div>
+        <img id="ab-img" src="images/about.jpg" alt="Inside Happy Espresso coffee shop on Freak Street, Kathmandu — warm lighting, wooden furniture, and a cozy atmosphere" class="ab-im" loading="lazy"/>
+        <div class="ab-acc"></div>
+      </div>
+      <div class="rv d2">
+        <div class="s-lbl">Our Story</div>
+        <h2 class="s-ttl">Where <em>Coffee</em> Meets<br>Himalayan Soul</h2>
+        <div class="ab-rat">
+          <span class="ab-stars">★★★★★</span>
+          <span class="ab-sc">4.7</span>
+          <span class="ab-ct">300+ reviews</span>
+        </div>
+        <p class="ab-bod">
+          Born from a love of specialty coffee and the spirit of <strong>Freak Street</strong>, Happy Espresso brings craft-roasted beans and warm Himalayan vibes to every cup. We source directly from Nepali farms, and our baristas train until every shot sings.
+        </p>
+        <p class="ab-bod">
+          Whether you're a traveler seeking refuge from Kathmandu's buzz or a local craving your daily pour-over, our doors — and our hearts — are always open.
+        </p>
+        <div class="ab-sts">
+          <div><div class="st-v">4.7★</div><div class="st-l">Google Rating</div></div>
+          <div><div class="st-v">6+</div><div class="st-l">Years Brewing</div></div>
+          <div><div class="st-v">100%</div><div class="st-l">Nepali Beans</div></div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ══ ORNAMENT ═════════════════════════════════════════════════════════════ -->
+<div class="orn" aria-hidden="true"><span class="orn-g"></span></div>
+
+<!-- ══ MENU ═════════════════════════════════════════════════════════════════ -->
+<section id="menu">
+  <div class="inn">
+    <div class="mn-hd">
+      <div>
+        <div class="s-lbl rv">Our Menu</div>
+        <h2 class="s-ttl rv d1">Crafted with <em>Love</em></h2>
+      </div>
+      <p class="mn-in rv d2">Each drink is handcrafted by our trained baristas using ethically-sourced beans from Nepal's finest farms.</p>
+    </div>
+    <div class="mn-gr">
+      <!-- Card 1 -->
+      <div class="mn-c rv d1">
+        <div class="mn-vi v0">☕</div>
+        <div class="mn-bd">
+          <div class="mn-tg">Signature</div>
+          <div class="mn-nm">Happy Espresso</div>
+          <div class="mn-ds">Double-shot espresso with notes of dark chocolate and a hint of citrus zest.</div>
+          <div class="mn-ft"><span class="mn-pr">NPR 220</span><span class="mn-bg">Popular</span></div>
+        </div>
+        <div class="mn-sh"></div>
+      </div>
+      <!-- Card 2 -->
+      <div class="mn-c rv d2">
+        <div class="mn-vi v1">🥛</div>
+        <div class="mn-bd">
+          <div class="mn-tg">Classic</div>
+          <div class="mn-nm">Himalayan Latte</div>
+          <div class="mn-ds">Velvety steamed milk with our signature espresso blend, finished with latte art.</div>
+          <div class="mn-ft"><span class="mn-pr">NPR 280</span><span class="mn-bg">Best Seller</span></div>
+        </div>
+        <div class="mn-sh"></div>
+      </div>
+      <!-- Card 3 -->
+      <div class="mn-c rv d3">
+        <div class="mn-vi v2">🍵</div>
+        <div class="mn-bd">
+          <div class="mn-tg">Specialty</div>
+          <div class="mn-nm">Freak Street Pour-Over</div>
+          <div class="mn-ds">Single-origin hand-poured coffee. Today's selection rotates with seasonal harvests.</div>
+          <div class="mn-ft"><span class="mn-pr">NPR 320</span><span class="mn-bg">Artisan</span></div>
+        </div>
+        <div class="mn-sh"></div>
+      </div>
+      <!-- Card 4 -->
+      <div class="mn-c rv d4">
+        <div class="mn-vi v3">🧁</div>
+        <div class="mn-bd">
+          <div class="mn-tg">Sweet</div>
+          <div class="mn-nm">Yak Butter Mocha</div>
+          <div class="mn-ds">Traditional Himalayan twist — rich mocha with creamy yak butter for a silky finish.</div>
+          <div class="mn-ft"><span class="mn-pr">NPR 350</span><span class="mn-bg">Unique</span></div>
+        </div>
+        <div class="mn-sh"></div>
+      </div>
+      <!-- Card 5 -->
+      <div class="mn-c rv d5">
+        <div class="mn-vi v4">🍫</div>
+        <div class="mn-bd">
+          <div class="mn-tg">Warm</div>
+          <div class="mn-nm">Kathmandu Hot Chocolate</div>
+          <div class="mn-ds">Belgian chocolate melted into steamed local milk with cinnamon and cardamom.</div>
+          <div class="mn-ft"><span class="mn-pr">NPR 260</span><span class="mn-bg">Cozy</span></div>
+        </div>
+        <div class="mn-sh"></div>
+      </div>
+      <!-- Card 6 -->
+      <div class="mn-c rv d6">
+        <div class="mn-vi v5">🥐</div>
+        <div class="mn-bd">
+          <div class="mn-tg">Pastry</div>
+          <div class="mn-nm">Fresh Croissant</div>
+          <div class="mn-ds">Flaky, buttery layers baked fresh every morning. Pairs perfectly with any coffee.</div>
+          <div class="mn-ft"><span class="mn-pr">NPR 180</span><span class="mn-bg">Daily Bake</span></div>
+        </div>
+        <div class="mn-sh"></div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ══ ORNAMENT ═════════════════════════════════════════════════════════════ -->
+<div class="orn" aria-hidden="true"><span class="orn-g"></span></div>
+
+<!-- ══ REVIEWS ══════════════════════════════════════════════════════════════ -->
+<section id="reviews">
+  <div class="inn">
+    <div class="s-lbl rv">Reviews</div>
+    <h2 class="s-ttl rv d1">What People <em>Say</em></h2>
+    <div class="rv-g">
+      <div class="rv-n rv d1">
+        <div class="rv-st">★★★★★</div>
+        <p class="rv-q">Best coffee in Kathmandu, hands down. The espresso has this perfect crema and the atmosphere is incredibly cozy. I come here every single day.</p>
+        <div class="rv-au">— Sarah T. · Google Review</div>
+      </div>
+      <div class="rv-n rv d2">
+        <div class="rv-st">★★★★★</div>
+        <p class="rv-q">A hidden gem on Freak Street! The pour-over is exceptional. The staff really knows their craft and the pricing is very fair for specialty coffee.</p>
+        <div class="rv-au">— Raj K. · TripAdvisor</div>
+      </div>
+      <div class="rv-n rv d3">
+        <div class="rv-st">★★★★★</div>
+        <p class="rv-q">The yak butter mocha changed my life. The ambiance, the music, the warm lighting — everything is perfect. This place has soul.</p>
+        <div class="rv-au">— Mika L. · Google Review</div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ══ VISIT ════════════════════════════════════════════════════════════════ -->
+<section id="visit">
+  <div class="inn">
+    <div class="s-lbl rv">Visit Us</div>
+    <h2 class="s-ttl rv d1">Find <em>Us</em></h2>
+    <div class="vs-g">
+      <div>
+        <div class="vs-it rv d1">
+          <div class="vs-ic">📍</div>
+          <div>
+            <h4>Location</h4>
+            <p>Freak Street (Jhochhen Tole), Kathmandu, Nepal</p>
+          </div>
+        </div>
+        <div class="vs-it rv d2">
+          <div class="vs-ic">🕐</div>
+          <div>
+            <h4>Hours</h4>
+            <p class="op-p"><span class="op-d"></span> Open Now</p>
+            <p>Mon – Sun: 7:00 AM – 9:30 PM</p>
+          </div>
+        </div>
+        <div class="vs-it rv d3">
+          <div class="vs-ic">📞</div>
+          <div>
+            <h4>Contact</h4>
+            <p><a href="tel:+9771XXXXXXX">+977-1-XXXXXXX</a></p>
+          </div>
+        </div>
+        <div class="vs-it rv d4">
+          <div class="vs-ic">📸</div>
+          <div>
+            <h4>Social</h4>
+            <p><a href="#">@happyespresso</a> on Instagram</p>
+          </div>
+        </div>
+      </div>
+      <div class="vs-map rv d3">
+        <div class="map-gb"></div>
+        <svg class="map-sv" viewBox="0 0 400 300" fill="none" aria-hidden="true">
+          <path d="M50 200 Q100 100 200 150 T350 120" stroke="rgba(200,116,42,.12)" stroke-width="1.5" fill="none"/>
+          <path d="M30 250 Q150 180 250 210 T380 170" stroke="rgba(200,116,42,.08)" stroke-width="1" fill="none"/>
+          <circle cx="200" cy="150" r="3" fill="rgba(200,116,42,.2)"/>
+          <circle cx="120" cy="180" r="2" fill="rgba(200,116,42,.15)"/>
+          <circle cx="300" cy="130" r="2.5" fill="rgba(200,116,42,.15)"/>
+        </svg>
+        <div class="map-ct">
+          <div class="map-pn">📍</div>
+          <div class="map-lb">Happy Espresso</div>
+          <div class="map-sb">Freak Street, Kathmandu</div>
+          <a href="https://maps.google.com/?q=Freak+Street+Kathmandu" target="_blank" rel="noopener noreferrer" class="map-bt" aria-label="Open location in Google Maps">
+            Open in Maps →
+          </a>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ══ FOOTER ═══════════════════════════════════════════════════════════════ -->
+<footer>
+  <div class="ft-in">
+    <div class="ft-lg">Happy <em>Espresso</em></div>
+    <div class="ft-tg">Specialty Coffee · Freak Street · Kathmandu</div>
+    <ul class="ft-lk">
+      <li><a href="#about">Our Story</a></li>
+      <li><a href="#menu">Menu</a></li>
+      <li><a href="#reviews">Reviews</a></li>
+      <li><a href="#visit">Visit</a></li>
+    </ul>
+    <div class="ft-dv"></div>
+    <div class="ft-cp">© 2026 Happy Espresso. Brewed with ♥ on Freak Street.</div>
+  </div>
+</footer>
+
+<!-- JavaScript -->
+<script src="js/main.js" defer></script>
+</body>
+</html>
